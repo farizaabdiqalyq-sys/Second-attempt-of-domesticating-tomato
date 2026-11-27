@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lesson 3 — A Second Attempt at Domesticating the Tomato</title>
+    <!-- Подключение Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение шрифта Inter и Lora для академического стиля -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,600;1,400&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Lora', 'serif'],
+                    },
+                    colors: {
+                        cream: '#FAF9F6',
+                        sage: {
+                            50: '#F2F6F3',
+                            100: '#E1ECE4',
+                            200: '#C5D9CB',
+                            500: '#52796F',
+                            600: '#354F52',
+                            700: '#2F3E46',
+                        },
+                        tomato: {
+                            50: '#FEF2F2',
+                            100: '#FEE2E2',
+                            500: '#E63946',
+                            600: '#D62828',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Плавная анимация встряски при неверном ответе */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        /* Плавное появление элементов */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        /* Стили для активной вкладки */
+        .tab-active {
+            background-color: #354F52;
+            color: #FFFFFF;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-cream text-sage-700 min-h-screen flex flex-col antialiased selection:bg-tomato-100 selection:text-tomato-600">
+
+    <!-- Верхняя панель навигации и прогресса -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-sage-200 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 sm:py-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="text-3xl" role="img" aria-label="Tomato">🍅</span>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-tomato-100 text-tomato-600">IELTS Reading & Speaking</span>
+                            <span class="text-xs text-sage-500 font-medium">Lesson 3</span>
+                        </div>
+                        <h1 class="font-serif text-lg sm:text-xl font-semibold text-sage-700 leading-tight">
+                            A Second Attempt at Domesticating the Tomato
+                        </h1>
+                    </div>
+                </div>
+
+                <!-- Индикатор прогресса -->
+                <div class="flex items-center gap-3 bg-sage-50 px-3.5 py-2 rounded-xl border border-sage-200">
+                    <div class="text-right">
+                        <div class="text-xs text-sage-500 font-medium">Прогресс урока</div>
+                        <div id="progress-text" class="text-sm font-bold text-sage-700">0% выполнено</div>
+                    </div>
+                    <div class="w-24 sm:w-32 h-2.5 bg-sage-200 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-tomato-500 transition-all duration-500 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Вкладки навигации по разделам -->
+            <nav class="flex overflow-x-auto gap-2 mt-4 pb-1 no-scrollbar" aria-label="Разделы урока">
+                <button onclick="switchTab('sec-a')" id="btn-sec-a" class="tab-btn tab-active flex-shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+                    <span>A. Before Reading</span>
+                    <span id="badge-a" class="w-2 h-2 rounded-full bg-tomato-500"></span>
+                </button>
+                <button onclick="switchTab('sec-d')" id="btn-sec-d" class="tab-btn bg-sage-50 text-sage-600 hover:bg-sage-100 flex-shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+                    <span>D. Evidence & Vocab</span>
+                    <span id="badge-d" class="w-2 h-2 rounded-full bg-sage-300"></span>
+                </button>
+                <button onclick="switchTab('sec-e')" id="btn-sec-e" class="tab-btn bg-sage-50 text-sage-600 hover:bg-sage-100 flex-shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+                    <span>E. Speaking Bridge</span>
+                    <span id="badge-e" class="w-2 h-2 rounded-full bg-sage-300"></span>
+                </button>
+                <button onclick="switchTab('sec-f')" id="btn-sec-f" class="tab-btn bg-sage-50 text-sage-600 hover:bg-sage-100 flex-shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition-all flex items-center gap-2">
+                    <span>F. Exit Ticket</span>
+                    <span id="badge-f" class="w-2 h-2 rounded-full bg-sage-300"></span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Основной контейнер контента -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ========================================== -->
+        <!-- РАЗДЕЛ A: BEFORE READING: PREDICT          -->
+        <!-- ========================================== -->
+        <section id="sec-a" class="lesson-section space-y-6 animate-fade-in">
+            <!-- Фокус урока -->
+            <div class="bg-sage-600 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-sage-200 font-bold">Reading Focus</span>
+                        <p class="text-sm sm:text-base mt-1">Paragraph purpose, matching claims to evidence, and recognising contrast.</p>
+                    </div>
+                    <div>
+                        <span class="text-xs uppercase tracking-wider text-tomato-100 font-bold">Speaking Focus</span>
+                        <p class="text-sm sm:text-base mt-1">Benefits, risks, and practical limits of crop innovation.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Разминка (Обсуждение) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-sage-200 shadow-sm">
+                <h2 class="text-lg font-bold text-sage-700 flex items-center gap-2 mb-3">
+                    <span class="bg-sage-100 text-sage-600 w-7 h-7 rounded-lg flex items-center justify-center text-sm">💬</span>
+                    1. Разминка: Обсудите перед чтением (Discuss)
+                </h2>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="bg-sage-50 p-4 rounded-xl border border-sage-100">
+                        <p class="font-semibold text-sage-700 mb-2">How can people improve a crop?</p>
+                        <textarea id="warmup-1" oninput="updateProgress()" rows="2" placeholder="Запишите ваши идеи (напр., selective breeding, gene editing...)" class="w-full text-sm p-2.5 rounded-lg border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-500 bg-white"></textarea>
+                    </div>
+                    <div class="bg-sage-50 p-4 rounded-xl border border-sage-100">
+                        <p class="font-semibold text-sage-700 mb-2">What qualities might farmers and consumers want?</p>
+                        <textarea id="warmup-2" oninput="updateProgress()" rows="2" placeholder="Напр., Farmers: high yield, resistance; Consumers: taste, nutrition..." class="w-full text-sm p-2.5 rounded-lg border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-500 bg-white"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Интерактивное сопоставление слов (Matching) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-sage-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-sage-700 flex items-center gap-2">
+                            <span class="bg-tomato-100 text-tomato-600 w-7 h-7 rounded-lg flex items-center justify-center text-sm">🧩</span>
+                            2. Сопоставьте термины и значения (Match Terms)
+                        </h2>
+                        <p class="text-sm text-sage-500 mt-1">Нажмите на термин слева, а затем выберите подходящее определение справа.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="match-score" class="text-sm font-bold px-3 py-1.5 rounded-lg bg-sage-100 text-sage-700">0 / 5</span>
+                        <button onclick="resetMatching()" class="px-3.5 py-1.5 text-sm font-medium text-sage-600 bg-sage-50 hover:bg-sage-100 border border-sage-200 rounded-lg transition">
+                            Сбросить
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Сообщение обратной связи -->
+                <div id="match-feedback" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
+
+                <div class="grid md:grid-cols-2 gap-4 sm:gap-6">
+                    <!-- Колонка терминов -->
+                    <div id="terms-container" class="space-y-2.5">
+                        <!-- Генерируется через JS -->
+                    </div>
+                    <!-- Колонка определений -->
+                    <div id="defs-container" class="space-y-2.5">
+                        <!-- Генерируется через JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Карточки для предсказания значений из контекста -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-sage-200 shadow-sm">
+                <h2 class="text-lg font-bold text-sage-700 flex items-center gap-2 mb-3">
+                    <span class="bg-sage-100 text-sage-600 w-7 h-7 rounded-lg flex items-center justify-center text-sm">🔍</span>
+                    3. Предскажите значение из контекста (Predict Meanings)
+                </h2>
+                <p class="text-sm text-sage-500 mb-4">Подумайте, что означают эти два термина, а затем нажмите на карточку, чтобы проверить себя.</p>
+                <div class="grid sm:grid-cols-2 gap-4">
+                    <!-- Карточка 1 -->
+                    <div onclick="toggleCard('predict-1')" class="cursor-pointer group bg-sage-50 hover:bg-sage-100/80 border border-sage-200 rounded-xl p-4 transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-sage-700 text-base">drought-tolerant</span>
+                            <span class="text-xs font-semibold text-tomato-600 bg-white px-2.5 py-1 rounded-full border border-sage-200 group-hover:bg-tomato-50">Нажмите для проверки</span>
+                        </div>
+                        <div id="predict-1" class="hidden mt-3 pt-3 border-t border-sage-200 text-sm text-sage-600 animate-fade-in">
+                            <strong class="text-sage-700">Значение:</strong> Able to survive or grow well with very little water (засухоустойчивый).
+                        </div>
+                    </div>
+                    <!-- Карточка 2 -->
+                    <div onclick="toggleCard('predict-2')" class="cursor-pointer group bg-sage-50 hover:bg-sage-100/80 border border-sage-200 rounded-xl p-4 transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-sage-700 text-base">regulatory approval</span>
+                            <span class="text-xs font-semibold text-tomato-600 bg-white px-2.5 py-1 rounded-full border border-sage-200 group-hover:bg-tomato-50">Нажмите для проверки</span>
+                        </div>
+                        <div id="predict-2" class="hidden mt-3 pt-3 border-t border-sage-200 text-sm text-sage-600 animate-fade-in">
+                            <strong class="text-sage-700">Значение:</strong> Official permission from government authorities to sell or grow a new crop safely (разрешение регулирующих органов).
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end">
+                <button onclick="switchTab('sec-d')" class="px-6 py-3 bg-sage-600 hover:bg-sage-700 text-white font-semibold rounded-xl shadow transition flex items-center gap-2">
+                    <span>Перейти к разделу D</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- РАЗДЕЛ D: EVIDENCE AND VOCABULARY          -->
+        <!-- ========================================== -->
+        <section id="sec-d" class="lesson-section hidden space-y-6 animate-fade-in">
+            <!-- Часть 1: Анализ текста (5 вопросов) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-sage-200 shadow-sm">
+                <h2 class="text-lg font-bold text-sage-700 flex items-center gap-2 mb-1">
+                    <span class="bg-tomato-100 text-tomato-600 w-7 h-7 rounded-lg flex items-center justify-center text-sm">📖</span>
+                    1. Поиск доказательств и анализ лексики (Evidence & Vocabulary)
+                </h2>
+                <p class="text-sm text-sage-500 mb-5">Для каждого вопроса укажите абзац, фразу-доказательство из текста и объясните связь/перефраз своими словами. Затем сверьтесь с модельным ответом.</p>
+
+                <div id="evidence-questions-container" class="space-y-4">
+                    <!-- Генерируется через JS -->
+                </div>
+            </div>
+
+            <!-- Часть 2: Коллокации (Collocations) -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-sage-200 shadow-sm">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-sage-700 flex items-center gap-2">
+                            <span class="bg-sage-100 text-sage-600 w-7 h-7 rounded-lg flex items-center justify-center text-sm">🔗</span>
+                            2. Устойчивые словосочетания (Collocations)
+                        </h2>
+                        <p class="text-sm text-sage-500 mt-1">Выберите правильное слово для завершения каждой коллокации из текста.</p>
+                    </div>
+                    <span id="collocation-score" class="text-sm font-bold px-3 py-1.5 rounded-lg bg-sage-100 text-sage-700 self-start sm:self-auto">0 / 5</span>
+                </div>
+
+                <div id="collocations-container" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-6">
+                    <!-- Генерируется через JS -->
+                </div>
+
+                <!-- Составление предложений -->
+                <div class="border-t border-sage-200 pt-5">
+                    <h3 class="font-bold text-sage-700 text-sm sm:text-base mb-3">Используйте коллокации выше, чтобы написать два предложения:</h3>
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div class="bg-sage-50 p-4 rounded-xl border border-sage-200">
+                            <label for="colloc-adv" class="block text-xs font-bold uppercase tracking-wider text-sage-600 mb-1.5">
+                                ✅ Преимущество (One Advantage)
+                            </label>
+                            <textarea id="colloc-adv" oninput="updateProgress()" rows="3" placeholder="Например: Gene editing can increase genetic diversity and introduce desirable traits into commercial crops..." class="w-full text-sm p-2.5 rounded-lg border border-sage-200 focus:outline-none focus:ring-2 focus:ring-sage-500 bg-white"></textarea>
+                        </div>
+                        <div class="bg-tomato-50/50 p-4 rounded-xl border border-tomato-100">
+                            <label for="colloc-lim" class="block text-xs font-bold uppercase tracking-wider text-tomato-600 mb-1.5">
+                                ⚠️ Ограничение (One Limitation)
+                            </label>
+                            <textarea id="colloc-lim" oninput="updateProgress()" rows="3" placeholder="Например: However, strict regulatory approval processes can delay the release of a new staple crop..." class="w-full text-sm p-2.5 rounded-lg border border-tomato-200 focus:outline-none focus:ring-2 focus:ring-tomato-500 bg-white"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between">
+                <button onclick="switchTab('sec-a')" class="px-5 py-2.5 bg-white hover:bg-sage-50 text-sage-600 border border-sage-200 font-semibold rounded-xl transition">
+                    ← Назад к разделу A
+                </button>
+                <button onclick="switchTab('sec-e')" class="px-6 py-3 bg-sage-600 hover:bg-sage-700 text-white font-semibold rounded-xl shadow transition flex items-center gap-2">
+                    <span>Перейти к разделу E</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- РАЗДЕЛ E: SPEAKING BRIDGE & TIMER          -->
+        <!-- ========================================== -->
+        <section id="sec-e" class="lesson-section hidden space-y-6 animate-fade-in">
+            <!-- Планировщик ответа -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-sage-200 shadow-sm">
+                <h2 class="text-lg font-bold text-sage-700 flex items-center gap-2 mb-1">
+                    <span class="bg-sage-100 text-sage-600 w-7 h-7 rounded-lg flex items-center justify-center text-sm">🗣️</span>
+                    1. Конструктор устного ответа (Speech Planner)
+                </h2>
+                <p class="text-sm text-sage-500 mb-4">Выберите минимум <strong>3 целевых слова</strong> ниже, чтобы включить их в свой ответ, и заполните структуру аргументации.</p>
+
+                <!-- Выбор слов -->
+                <div class="bg-sage-50 p-4 rounded-xl border border-sage-200 mb-5">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold uppercase tracking-wider text-sage-600">Целевая лексика (нажмите, чтобы выбрать):</span>
+                        <span id="vocab-counter" class="text-xs font-bold px-2.5 py-1 rounded-full bg-tomato-100 text-tomato-600">Выбрано: 0 / 3 мин.</span>
+                    </div>
+                    <div id="speaking-vocab-pool" class="flex flex-wrap gap-2">
+                        <!-- Генерируется через JS -->
+                    </div>
+                </div>
+
+                <!-- Структура Claim -> Reason -> Example -> Limitation -->
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <div class="p-3.5 rounded-xl border border-sage-200 bg-cream">
+                        <div class="text-xs font-bold text-sage-600 uppercase mb-1">1. Claim (Тезис)</div>
+                        <textarea id="plan-claim" oninput="updateProgress()" rows="3" placeholder="Crop innovation can significantly improve food security..." class="w-full text-sm p-2 rounded-lg border border-sage-200 bg-white focus:outline-none focus:ring-2 focus:ring-sage-500"></textarea>
+                    </div>
+                    <div class="p-3.5 rounded-xl border border-sage-200 bg-cream">
+                        <div class="text-xs font-bold text-sage-600 uppercase mb-1">2. Reason (Причина)</div>
+                        <textarea id="plan-reason" oninput="updateProgress()" rows="3" placeholder="Because scientists can quickly add useful traits..." class="w-full text-sm p-2 rounded-lg border border-sage-200 bg-white focus:outline-none focus:ring-2 focus:ring-sage-500"></textarea>
+                    </div>
+                    <div class="p-3.5 rounded-xl border border-sage-200 bg-cream">
+                        <div class="text-xs font-bold text-sage-600 uppercase mb-1">3. Example (Пример из текста)</div>
+                        <textarea id="plan-example" oninput="updateProgress()" rows="3" placeholder="For instance, researchers edited wild tomatoes and groundcherries..." class="w-full text-sm p-2 rounded-lg border border-sage-200 bg-white focus:outline-none focus:ring-2 focus:ring-sage-500"></textarea>
+                    </div>
+                    <div class="p-3.5 rounded-xl border border-tomato-200 bg-tomato-50/30">
+                        <div class="text-xs font-bold text-tomato-600 uppercase mb-1">4. Limitation (Ограничение)</div>
+                        <textarea id="plan-limitation" oninput="updateProgress()" rows="3" placeholder="However, regulatory approval and consumer acceptance remain challenges..." class="w-full text-sm p-2 rounded-lg border border-tomato-200 bg-white focus:outline-none focus:ring-2 focus:ring-tomato-500"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Парное обсуждение IELTS Speaking Part 3 -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-sage-200 shadow-sm">
+                <h2 class="text-lg font-bold text-sage-700 flex items-center gap-2 mb-1">
+                    <span class="bg-tomato-100 text-tomato-600 w-7 h-7 rounded-lg flex items-center justify-center text-sm">🤝</span>
+                    2. Парное обсуждение (IELTS Speaking Part 3)
+                </h2>
+                <p class="text-sm text-sage-500 mb-4">Обсудите вопросы в парах. Нажмите «Показать опору», если нужны фразы для старта ответа.</p>
+
+                <div id="part3-container" class="grid md:grid-cols-2 gap-4">
+                    <!-- Генерируется через JS -->
+                </div>
+            </div>
+
+            <!-- Таймер на 60 секунд и чек-лист взаимной оценки -->
+            <div class="bg-sage-700 text-white rounded-2xl p-5 sm:p-6 shadow-md">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-2 max-w-xl">
+                        <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-tomato-500 text-white">Speaking Challenge (60 сек)</span>
+                        <h3 class="font-serif text-xl sm:text-2xl font-semibold text-white pt-1">
+                            “Could crop innovation help make food supplies more secure?”
+                        </h3>
+                        <p class="text-sm text-sage-200">
+                            <strong>Student A:</strong> говорит 60 секунд по вопросу выше.<br>
+                            <strong>Student B:</strong> слушает и отмечает элементы в чек-листе справа, затем меняетесь ролями.
+                        </p>
+                    </div>
+
+                    <!-- Блок таймера -->
+                    <div class="bg-sage-600/80 border border-sage-500 rounded-2xl p-4 flex flex-col items-center min-w-[210px]">
+                        <div id="timer-display" class="text-4xl font-mono font-bold tracking-wider text-white mb-3">01:00</div>
+                        <div class="flex gap-2 w-full">
+                            <button id="timer-start-btn" onclick="toggleTimer()" class="flex-1 py-2 px-3 bg-tomato-500 hover:bg-tomato-600 text-white text-sm font-bold rounded-xl transition">
+                                Старт
+                            </button>
+                            <button onclick="resetTimer()" class="py-2 px-3 bg-sage-500 hover:bg-sage-400 text-white text-sm font-semibold rounded-xl transition">
+                                Сброс
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Чек-лист для Student B -->
+                <div class="mt-5 pt-5 border-t border-sage-600">
+                    <div class="text-xs font-bold uppercase tracking-wider text-sage-200 mb-3">Чек-лист наблюдателя (Student B listens for):</div>
+                    <div class="grid sm:grid-cols-3 gap-3">
+                        <label class="flex items-center gap-3 bg-sage-600/60 hover:bg-sage-600 p-3 rounded-xl cursor-pointer border border-sage-500/50 transition">
+                            <input type="checkbox" onchange="updateProgress()" class="peer-check w-5 h-5 rounded accent-tomato-500">
+                            <span class="text-sm font-medium">1 чёткий тезис (Claim)</span>
+                        </label>
+                        <label class="flex items-center gap-3 bg-sage-600/60 hover:bg-sage-600 p-3 rounded-xl cursor-pointer border border-sage-500/50 transition">
+                            <input type="checkbox" onchange="updateProgress()" class="peer-check w-5 h-5 rounded accent-tomato-500">
+                            <span class="text-sm font-medium">1 пример из текста (Text example)</span>
+                        </label>
+                        <label class="flex items-center gap-3 bg-sage-600/60 hover:bg-sage-600 p-3 rounded-xl cursor-pointer border border-sage-500/50 transition">
+                            <input type="checkbox" onchange="updateProgress()" class="peer-check w-5 h-5 rounded accent-tomato-500">
+                            <span class="text-sm font-medium">1 оговорка (However / Although...)</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between">
+                <button onclick="switchTab('sec-d')" class="px-5 py-2.5 bg-white hover:bg-sage-50 text-sage-600 border border-sage-200 font-semibold rounded-xl transition">
+                    ← Назад к разделу D
+                </button>
+                <button onclick="switchTab('sec-f')" class="px-6 py-3 bg-sage-600 hover:bg-sage-700 text-white font-semibold rounded-xl shadow transition flex items-center gap-2">
+                    <span>Перейти к разделу F</span>
+                    <span>→</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- РАЗДЕЛ F: EXIT TICKET                      -->
+        <!-- ========================================== -->
+        <section id="sec-f" class="lesson-section hidden space-y-6 animate-fade-in">
+            <div class="bg-white rounded-2xl p-5 sm:p-8 border border-sage-200 shadow-sm">
+                <div class="flex items-center gap-3 mb-2">
+                    <span class="bg-tomato-100 text-tomato-600 w-9 h-9 rounded-xl flex items-center justify-center text-lg">🎫</span>
+                    <div>
+                        <h2 class="text-xl font-bold text-sage-700">Exit Ticket — Итоги урока</h2>
+                        <p class="text-sm text-sage-500">Заполните пропуски, чтобы подвести итог и создать карточку для отправки учителю.</p>
+                    </div>
+                </div>
+
+                <div class="mt-6 space-y-4 bg-sage-50 p-5 sm:p-6 rounded-2xl border border-sage-200 text-base leading-relaxed">
+                    <div>
+                        <label for="exit-benefit" class="block text-xs font-bold uppercase tracking-wider text-sage-600 mb-1">1. Самое сильное преимущество:</label>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <span class="font-medium text-sage-700">“The strongest benefit described is</span>
+                            <input type="text" id="exit-benefit" oninput="updateProgress()" placeholder="e.g. developing nutritious, disease-resistant crops rapidly" class="flex-1 px-3 py-2 rounded-lg border border-sage-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                            <span class="font-medium text-sage-700">.”</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="exit-limitation" class="block text-xs font-bold uppercase tracking-wider text-sage-600 mb-1">2. Одно ограничение:</label>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <span class="font-medium text-sage-700">“One limitation is</span>
+                            <input type="text" id="exit-limitation" oninput="updateProgress()" placeholder="e.g. overcoming strict regulatory approval and wild growth habits" class="flex-1 px-3 py-2 rounded-lg border border-sage-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                            <span class="font-medium text-sage-700">.”</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="exit-word" class="block text-xs font-bold uppercase tracking-wider text-sage-600 mb-1">3. Новое слово в контексте:</label>
+                        <div class="flex flex-col md:flex-row md:items-center gap-2 flex-wrap">
+                            <span class="font-medium text-sage-700">“I used the word</span>
+                            <select id="exit-word" onchange="updateProgress()" class="px-3 py-2 rounded-lg border border-sage-300 bg-white text-sm font-semibold text-tomato-600 focus:outline-none focus:ring-2 focus:ring-sage-500">
+                                <option value="">-- выберите слово --</option>
+                                <option value="domesticate">domesticate</option>
+                                <option value="mutation">mutation</option>
+                                <option value="genetic diversity">genetic diversity</option>
+                                <option value="trait">trait</option>
+                                <option value="resistant">resistant</option>
+                                <option value="drought-tolerant">drought-tolerant</option>
+                                <option value="regulatory approval">regulatory approval</option>
+                                <option value="commercial crop">commercial crop</option>
+                                <option value="staple crop">staple crop</option>
+                            </select>
+                            <span class="font-medium text-sage-700">accurately when I said</span>
+                            <input type="text" id="exit-sentence" oninput="updateProgress()" placeholder="впишите пример фразы, которую вы сказали..." class="flex-1 min-w-[220px] px-3 py-2 rounded-lg border border-sage-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage-500">
+                            <span class="font-medium text-sage-700">.”</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-6 flex flex-wrap items-center gap-3">
+                    <button onclick="generateExitCard()" class="px-6 py-3 bg-tomato-500 hover:bg-tomato-600 text-white font-bold rounded-xl shadow transition flex items-center gap-2">
+                        <span>✨ Сгенерировать итоговую карточку</span>
+                    </button>
+                    <span id="exit-error" class="hidden text-sm text-tomato-600 font-medium">Пожалуйста, заполните все поля перед созданием карточки.</span>
+                </div>
+
+                <!-- Сгенерированная карточка для учителя -->
+                <div id="exit-card-output" class="hidden mt-6 p-6 rounded-2xl bg-gradient-to-br from-sage-700 to-sage-600 text-white shadow-lg animate-fade-in">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-sage-500">
+                        <div>
+                            <span class="text-xs uppercase tracking-widest text-sage-200 font-bold">Lesson 3 • Exit Ticket Summary</span>
+                            <h3 class="font-serif text-lg font-semibold">A Second Attempt at Domesticating the Tomato</h3>
+                        </div>
+                        <span id="summary-progress-badge" class="px-3 py-1 rounded-full bg-white/15 text-xs font-bold self-start sm:self-auto">Прогресс: 100%</span>
+                    </div>
+
+                    <p id="summary-text-content" class="mt-4 text-base sm:text-lg leading-relaxed font-serif italic text-cream">
+                        <!-- Текст генерируется через JS -->
+                    </p>
+
+                    <div class="mt-5 pt-4 border-t border-sage-500 flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-xs text-sage-200">Вы можете скопировать этот текст или сделать скриншот для учителя.</span>
+                        <button onclick="copySummaryCard()" id="copy-btn" class="px-4 py-2 bg-white text-sage-700 hover:bg-sage-50 text-sm font-bold rounded-xl transition flex items-center gap-2">
+                            <span>📋 Скопировать ответ</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-start">
+                <button onclick="switchTab('sec-e')" class="px-5 py-2.5 bg-white hover:bg-sage-50 text-sage-600 border border-sage-200 font-semibold rounded-xl transition">
+                    ← Назад к разделу E
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Подвал -->
+    <footer class="bg-white border-t border-sage-200 py-4 mt-8 text-center text-xs text-sage-500">
+        Interactive English Worksheet • Lesson 3: A Second Attempt at Domesticating the Tomato
+    </footer>
+
+    <!-- Логика приложения -->
+    <script>
+        // ==========================================
+        // ДАННЫЕ УРОКА
+        // ==========================================
+        const matchingData = [
+            { id: '1', term: 'domesticate', defId: 'e', defText: 'e. to adapt a wild plant for human use through selection or breeding' },
+            { id: '2', term: 'mutation', defId: 'd', defText: 'd. a change in genetic structure that may be inherited' },
+            { id: '3', term: 'genetic diversity', defId: 'c', defText: 'c. the variety of inherited genetic differences in a population' },
+            { id: '4', term: 'trait', defId: 'a', defText: 'a. a characteristic or feature' },
+            { id: '5', term: 'resistant', defId: 'b', defText: 'b. able to withstand a disease or condition' }
+        ];
+
+        const evidenceQuestions = [
+            {
+                id: 'q1',
+                question: '1. What does “from scratch” mean in paragraph B? Which nearby phrase helps?',
+                modelPara: 'Paragraph B',
+                modelPhrase: '“starting with wild plants” / “re-domesticating”',
+                modelLink: '“From scratch” means starting completely from the beginning without using modern bred varieties—shown by the nearby reference to starting directly from wild ancestors.'
+            },
+            {
+                id: 'q2',
+                question: '2. What does “boost” mean in paragraph C? What was increased?',
+                modelPara: 'Paragraph C',
+                modelPhrase: '“boost levels of lycopene” / “increase fruit size and number”',
+                modelLink: '“Boost” means to significantly increase or improve. Scientists increased the nutritional content (lycopene) as well as the size and yield of the tomatoes.'
+            },
+            {
+                id: 'q3',
+                question: '3. Paragraph D says groundcherries have a “sprawling growth habit.” What picture does sprawling create?',
+                modelPara: 'Paragraph D',
+                modelPhrase: '“sprawling growth habit”',
+                modelLink: 'It creates a visual image of a plant spreading out wide and untidily across the ground rather than growing upright and compactly, which makes mechanical harvesting difficult.'
+            },
+            {
+                id: 'q4',
+                question: '4. Why is regulatory approval a barrier? Use only information from the passage.',
+                modelPara: 'Paragraph E / F',
+                modelPhrase: '“strict regulations” / “costly and time-consuming approval process”',
+                modelLink: 'According to the passage, getting official permission to sell gene-edited crops takes a long time and requires significant financial resources, slowing down commercial release.'
+            },
+            {
+                id: 'q5',
+                question: '5. In paragraph E, “catapulted into the mainstream” is figurative. What change does it describe?',
+                modelPara: 'Paragraph E',
+                modelPhrase: '“catapulted into the mainstream”',
+                modelLink: 'It describes a sudden, rapid shift from being an obscure or wild experimental plant to becoming a widely grown, commercially popular crop.'
+            }
+        ];
+
+        const collocationsData = [
+            { id: 'c1', prefix: 'genetic', answer: 'diversity', options: ['diversity', 'approval', 'habit'] },
+            { id: 'c2', prefix: 'desirable', answer: 'traits', options: ['crops', 'traits', 'scratch'] },
+            { id: 'c3', prefix: 'commercial', answer: 'crop', options: ['crop', 'diversity', 'mutation'] },
+            { id: 'c4', prefix: 'staple', answer: 'crop', options: ['approval', 'trait', 'crop'] },
+            { id: 'c5', prefix: 'regulatory', answer: 'approval', options: ['boost', 'approval', 'diversity'] }
+        ];
+
+        const speakingVocab = [
+            'nutritious', 'disease-resistant', 'genetic diversity',
+            'commercial crop', 'staple crop', 'regulatory approval', 'drought-tolerant'
+        ];
+
+        const part3Questions = [
+            {
+                q: 'What makes a new food popular with farmers and consumers?',
+                hint: 'For farmers, high yields and disease resistance are essential; consumers, however, may care more about taste and price. The passage suggests...'
+            },
+            {
+                q: 'Should scientific innovation prioritise higher yields, nutrition or resilience?',
+                hint: 'Although all three matter, I would prioritise climate resilience because extreme weather threatens entire harvests...'
+            },
+            {
+                q: 'What are the possible benefits and limits of editing crops?',
+                hint: 'A potential benefit is preserving genetic diversity while adding useful traits. One limitation mentioned in the text is regulatory approval...'
+            },
+            {
+                q: 'How could climate change affect the crops people grow?',
+                hint: 'If conditions become hotter and drier, crops that are drought-tolerant may replace traditional staple varieties...'
+            }
+        ];
+
+        // ==========================================
+        // СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+        // ==========================================
+        let selectedTermId = null;
+        let matchedPairs = new Set();
+        let selectedSpeakingWords = new Set();
+        let timerInterval = null;
+        let timeRemaining = 60;
+        let isTimerRunning = false;
+
+        // ==========================================
+        // ИНИЦИАЛИЗАЦИЯ ИНТЕРФЕЙСА
+        // ==========================================
+        window.onload = function() {
+            renderMatching();
+            renderEvidenceQuestions();
+            renderCollocations();
+            renderSpeakingVocab();
+            renderPart3();
+            updateProgress();
+        };
+
+        // Переключение вкладок
+        function switchTab(tabId) {
+            document.querySelectorAll('.lesson-section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('bg-sage-50', 'text-sage-600');
+            });
+
+            const activeBtn = document.getElementById('btn-' + tabId);
+            activeBtn.classList.remove('bg-sage-50', 'text-sage-600');
+            activeBtn.classList.add('tab-active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Раскрытие карточек предсказания
+        function toggleCard(id) {
+            const el = document.getElementById(id);
+            el.classList.toggle('hidden');
+        }
+
+        // ==========================================
+        // РАЗДЕЛ A: MATCHING LOGIC
+        // ==========================================
+        function renderMatching() {
+            const termsContainer = document.getElementById('terms-container');
+            const defsContainer = document.getElementById('defs-container');
+            termsContainer.innerHTML = '';
+            defsContainer.innerHTML = '';
+
+            // Перемешиваем определения для интереса (фиксированный порядок a-e из рабочего листа)
+            const orderedDefs = [...matchingData].sort((a, b) => a.defId.localeCompare(b.defId));
+
+            matchingData.forEach(item => {
+                const isMatched = matchedPairs.has(item.id);
+                const isSelected = selectedTermId === item.id;
+                const btn = document.createElement('button');
+                btn.id = `term-${item.id}`;
+                btn.disabled = isMatched;
+                btn.onclick = () => selectTerm(item.id);
+                btn.className = `w-full text-left p-3.5 rounded-xl border font-semibold text-sm sm:text-base transition-all flex items-center justify-between ${
+                    isMatched
+                        ? 'bg-sage-100 border-sage-400 text-sage-700 opacity-85 cursor-default'
+                        : isSelected
+                            ? 'bg-tomato-50 border-tomato-500 text-tomato-600 ring-2 ring-tomato-200'
+                            : 'bg-cream hover:bg-sage-50 border-sage-200 text-sage-700'
+                }`;
+                btn.innerHTML = `
+                    <span>${item.term}</span>
+                    ${isMatched ? '<span class="text-sage-600 font-bold">✓</span>' : '<span class="text-xs text-sage-400">выбрать</span>'}
+                `;
+                termsContainer.appendChild(btn);
+            });
+
+            orderedDefs.forEach(item => {
+                const isMatched = matchedPairs.has(item.id);
+                const btn = document.createElement('button');
+                btn.id = `def-${item.defId}`;
+                btn.disabled = isMatched;
+                btn.onclick = () => selectDefinition(item.defId, item.id);
+                btn.className = `w-full text-left p-3.5 rounded-xl border text-sm transition-all ${
+                    isMatched
+                        ? 'bg-sage-100 border-sage-400 text-sage-700 opacity-85 cursor-default'
+                        : 'bg-white hover:bg-sage-50 border-sage-200 text-sage-600'
+                }`;
+                btn.innerHTML = `<span>${item.defText}</span>`;
+                defsContainer.appendChild(btn);
+            });
+
+            document.getElementById('match-score').textContent = `${matchedPairs.size} / ${matchingData.length}`;
+        }
+
+        function selectTerm(id) {
+            if (matchedPairs.has(id)) return;
+            selectedTermId = (selectedTermId === id) ? null : id;
+            hideMatchFeedback();
+            renderMatching();
+        }
+
+        function selectDefinition(defId, ownerTermId) {
+            if (!selectedTermId) {
+                showMatchFeedback('Сначала выберите термин в левой колонке!', 'warning');
+                return;
+            }
+
+            if (selectedTermId === ownerTermId) {
+                matchedPairs.add(selectedTermId);
+                selectedTermId = null;
+                showMatchFeedback('Верно! Отличное совпадение.', 'success');
+                renderMatching();
+                updateProgress();
+            } else {
+                const defBtn = document.getElementById(`def-${defId}`);
+                defBtn.classList.add('animate-shake', 'border-tomato-500', 'bg-tomato-50');
+                showMatchFeedback('Не совсем так. Попробуйте другое определение!', 'error');
+                setTimeout(() => {
+                    defBtn.classList.remove('animate-shake', 'border-tomato-500', 'bg-tomato-50');
+                }, 500);
+            }
+        }
+
+        function showMatchFeedback(text, type) {
+            const box = document.getElementById('match-feedback');
+            box.classList.remove('hidden', 'bg-sage-100', 'text-sage-700', 'bg-tomato-100', 'text-tomato-600', 'bg-amber-100', 'text-amber-800');
+            if (type === 'success') box.classList.add('bg-sage-100', 'text-sage-700');
+            else if (type === 'error') box.classList.add('bg-tomato-100', 'text-tomato-600');
+            else box.classList.add('bg-amber-100', 'text-amber-800');
+            box.textContent = text;
+        }
+
+        function hideMatchFeedback() {
+            document.getElementById('match-feedback').classList.add('hidden');
+        }
+
+        function resetMatching() {
+            matchedPairs.clear();
+            selectedTermId = null;
+            hideMatchFeedback();
+            renderMatching();
+            updateProgress();
+        }
+
+        // ==========================================
+        // РАЗДЕЛ D: EVIDENCE & COLLOCATIONS
+        // ==========================================
+        function renderEvidenceQuestions() {
+            const container = document.getElementById('evidence-questions-container');
+            container.innerHTML = evidenceQuestions.map(q => `
+                <div class="p-4 sm:p-5 rounded-xl border border-sage-200 bg-cream/60 space-y-3">
+                    <div class="font-semibold text-sage-700 text-sm sm:text-base">${q.question}</div>
+                    <div class="grid sm:grid-cols-3 gap-2.5">
+                        <input type="text" oninput="updateProgress()" class="ev-input px-3 py-2 text-sm rounded-lg border border-sage-200 bg-white focus:outline-none focus:ring-2 focus:ring-sage-500" placeholder="Абзац (напр. Paragraph B)">
+                        <input type="text" oninput="updateProgress()" class="ev-input sm:col-span-2 px-3 py-2 text-sm rounded-lg border border-sage-200 bg-white focus:outline-none focus:ring-2 focus:ring-sage-500" placeholder="Цитата / фраза из текста...">
+                    </div>
+                    <textarea oninput="updateProgress()" rows="2" class="ev-input w-full px-3 py-2 text-sm rounded-lg border border-sage-200 bg-white focus:outline-none focus:ring-2 focus:ring-sage-500" placeholder="Объясните перефраз своими словами..."></textarea>
+                    <div>
+                        <button onclick="toggleModel('${q.id}')" class="text-xs font-bold text-sage-600 hover:text-tomato-600 bg-white px-3 py-1.5 rounded-lg border border-sage-200 shadow-2xs transition">
+                            👁️ Показать модельный ответ
+                        </button>
+                        <div id="model-${q.id}" class="hidden mt-2.5 p-3.5 rounded-xl bg-sage-100/80 border border-sage-200 text-xs sm:text-sm text-sage-700 space-y-1 animate-fade-in">
+                            <div><strong>Location:</strong> ${q.modelPara}</div>
+                            <div><strong>Evidence phrase:</strong> <span class="italic">${q.modelPhrase}</span></div>
+                            <div><strong>Paraphrase link:</strong> ${q.modelLink}</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleModel(id) {
+            document.getElementById(`model-${id}`).classList.toggle('hidden');
+        }
+
+        function renderCollocations() {
+            const container = document.getElementById('collocations-container');
+            container.innerHTML = collocationsData.map(c => `
+                <div id="card-${c.id}" class="p-3.5 rounded-xl border border-sage-200 bg-cream flex items-center justify-between gap-2 transition-colors">
+                    <span class="font-semibold text-sm text-sage-700">${c.prefix}</span>
+                    <select id="sel-${c.id}" onchange="checkCollocation('${c.id}', '${c.answer}')" class="px-2.5 py-1.5 rounded-lg border border-sage-300 bg-white text-sm font-medium text-sage-700 focus:outline-none focus:ring-2 focus:ring-sage-500">
+                        <option value="">________</option>
+                        ${c.options.map(opt => `<option value="${opt}">${opt}</option>`).join('')}
+                    </select>
+                </div>
+            `).join('');
+        }
+
+        function checkCollocation(id, correctAnswer) {
+            const select = document.getElementById(`sel-${id}`);
+            const card = document.getElementById(`card-${id}`);
+            const val = select.value;
+
+            card.classList.remove('bg-cream', 'bg-sage-100', 'border-sage-400', 'bg-tomato-50', 'border-tomato-400', 'animate-shake');
+
+            if (!val) {
+                card.classList.add('bg-cream');
+            } else if (val === correctAnswer) {
+                card.classList.add('bg-sage-100', 'border-sage-400');
+            } else {
+                card.classList.add('bg-tomato-50', 'border-tomato-400', 'animate-shake');
+            }
+
+            // Подсчёт правильных коллокаций
+            let correctCount = 0;
+            collocationsData.forEach(c => {
+                if (document.getElementById(`sel-${c.id}`).value === c.answer) correctCount++;
+            });
+            document.getElementById('collocation-score').textContent = `${correctCount} / ${collocationsData.length}`;
+            updateProgress();
+        }
+
+        // ==========================================
+        // РАЗДЕЛ E: SPEAKING BRIDGE & TIMER
+        // ==========================================
+        function renderSpeakingVocab() {
+            const pool = document.getElementById('speaking-vocab-pool');
+            pool.innerHTML = speakingVocab.map(word => {
+                const active = selectedSpeakingWords.has(word);
+                return `
+                    <button onclick="toggleSpeakingWord('${word}')" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition ${
+                        active
+                            ? 'bg-sage-600 text-white border-sage-600 shadow-xs'
+                            : 'bg-white text-sage-700 border-sage-300 hover:bg-sage-100'
+                    }">
+                        ${active ? '✓ ' : '+ '}${word}
+                    </button>
+                `;
+            }).join('');
+
+            const counter = document.getElementById('vocab-counter');
+            const count = selectedSpeakingWords.size;
+            counter.textContent = `Выбрано: ${count} / 3 мин.`;
+            if (count >= 3) {
+                counter.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-sage-600 text-white';
+            } else {
+                counter.className = 'text-xs font-bold px-2.5 py-1 rounded-full bg-tomato-100 text-tomato-600';
+            }
+        }
+
+        function toggleSpeakingWord(word) {
+            if (selectedSpeakingWords.has(word)) selectedSpeakingWords.delete(word);
+            else selectedSpeakingWords.add(word);
+            renderSpeakingVocab();
+            updateProgress();
+        }
+
+        function renderPart3() {
+            const container = document.getElementById('part3-container');
+            container.innerHTML = part3Questions.map((item, idx) => `
+                <div class="p-4 rounded-xl border border-sage-200 bg-cream flex flex-col justify-between gap-3">
+                    <div class="font-semibold text-sage-700 text-sm sm:text-base">${item.q}</div>
+                    <div>
+                        <button onclick="toggleCard('p3-hint-${idx}')" class="text-xs font-bold text-tomato-600 hover:underline">
+                            💡 Показать опору (Sentence support)
+                        </button>
+                        <div id="p3-hint-${idx}" class="hidden mt-2 p-2.5 rounded-lg bg-white border border-sage-200 text-xs sm:text-sm text-sage-600 italic animate-fade-in">
+                            “${item.hint}”
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Таймер на 60 секунд
+        function toggleTimer() {
+            const btn = document.getElementById('timer-start-btn');
+            if (isTimerRunning) {
+                clearInterval(timerInterval);
+                isTimerRunning = false;
+                btn.textContent = 'Продолжить';
+            } else {
+                if (timeRemaining <= 0) timeRemaining = 60;
+                isTimerRunning = true;
+                btn.textContent = 'Пауза';
+                timerInterval = setInterval(() => {
+                    timeRemaining--;
+                    updateTimerDisplay();
+                    if (timeRemaining <= 0) {
+                        clearInterval(timerInterval);
+                        isTimerRunning = false;
+                        btn.textContent = 'Готово!';
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isTimerRunning = false;
+            timeRemaining = 60;
+            document.getElementById('timer-start-btn').textContent = 'Старт';
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const mins = String(Math.floor(timeRemaining / 60)).padStart(2, '0');
+            const secs = String(timeRemaining % 60).padStart(2, '0');
+            const display = document.getElementById('timer-display');
+            display.textContent = `${mins}:${secs}`;
+            if (timeRemaining <= 10 && timeRemaining > 0) {
+                display.classList.add('text-tomato-100');
+            } else {
+                display.classList.remove('text-tomato-100');
+            }
+        }
+
+        // ==========================================
+        // РАЗДЕЛ F: EXIT TICKET & SUMMARY CARD
+        // ==========================================
+        function generateExitCard() {
+            const benefit = document.getElementById('exit-benefit').value.trim();
+            const limitation = document.getElementById('exit-limitation').value.trim();
+            const word = document.getElementById('exit-word').value.trim();
+            const sentence = document.getElementById('exit-sentence').value.trim();
+            const errorMsg = document.getElementById('exit-error');
+
+            if (!benefit || !limitation || !word || !sentence) {
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+
+            errorMsg.classList.add('hidden');
+            const summaryText = `“The strongest benefit described is ${benefit}. One limitation is ${limitation}. I used the word ‘${word}’ accurately when I said: ‘${sentence}’.”`;
+
+            document.getElementById('summary-text-content').textContent = summaryText;
+            document.getElementById('summary-progress-badge').textContent = document.getElementById('progress-text').textContent;
+            document.getElementById('exit-card-output').classList.remove('hidden');
+            updateProgress();
+        }
+
+        function copySummaryCard() {
+            const text = document.getElementById('summary-text-content').textContent;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = `Lesson 3 Exit Ticket:\n${text}`;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            const btn = document.getElementById('copy-btn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<span>✅ Скопировано!</span>';
+            setTimeout(() => {
+                btn.innerHTML = originalHTML;
+            }, 2000);
+        }
+
+        // ==========================================
+        // РАСЧЁТ ОБЩЕГО ПРОГРЕССА УРОКА
+        // ==========================================
+        function updateProgress() {
+            let totalPoints = 0;
+            let earnedPoints = 0;
+
+            // Раздел A: 5 сопоставлений + 2 поля разминки
+            totalPoints += 7;
+            earnedPoints += matchedPairs.size;
+            if (document.getElementById('warmup-1').value.trim().length > 2) earnedPoints += 1;
+            if (document.getElementById('warmup-2').value.trim().length > 2) earnedPoints += 1;
+
+            const secADone = matchedPairs.size === 5;
+            updateNavBadge('badge-a', secADone);
+
+            // Раздел D: 5 коллокаций + 2 предложения + активность в вопросах
+            totalPoints += 8;
+            let correctCollocs = 0;
+            collocationsData.forEach(c => {
+                if (document.getElementById(`sel-${c.id}`).value === c.answer) correctCollocs++;
+            });
+            earnedPoints += correctCollocs;
+            if (document.getElementById('colloc-adv').value.trim().length > 4) earnedPoints += 1;
+            if (document.getElementById('colloc-lim').value.trim().length > 4) earnedPoints += 1;
+
+            const hasEvidenceInput = Array.from(document.querySelectorAll('.ev-input')).some(el => el.value.trim().length > 2);
+            if (hasEvidenceInput) earnedPoints += 1;
+
+            const secDDone = correctCollocs === 5 && hasEvidenceInput;
+            updateNavBadge('badge-d', secDDone);
+
+            // Раздел E: 3 слова + 4 поля плана + чек-листы
+            totalPoints += 6;
+            if (selectedSpeakingWords.size >= 3) earnedPoints += 1;
+            if (document.getElementById('plan-claim').value.trim().length > 2) earnedPoints += 1;
+            if (document.getElementById('plan-reason').value.trim().length > 2) earnedPoints += 1;
+            if (document.getElementById('plan-example').value.trim().length > 2) earnedPoints += 1;
+            if (document.getElementById('plan-limitation').value.trim().length > 2) earnedPoints += 1;
+            const checkedPeer = Array.from(document.querySelectorAll('.peer-check')).filter(c => c.checked).length;
+            if (checkedPeer > 0) earnedPoints += 1;
+
+            const secEDone = selectedSpeakingWords.size >= 3 && document.getElementById('plan-claim').value.trim().length > 2;
+            updateNavBadge('badge-e', secEDone);
+
+            // Раздел F: 4 поля Exit Ticket
+            totalPoints += 4;
+            let exitFilled = 0;
+            if (document.getElementById('exit-benefit').value.trim()) exitFilled++;
+            if (document.getElementById('exit-limitation').value.trim()) exitFilled++;
+            if (document.getElementById('exit-word').value.trim()) exitFilled++;
+            if (document.getElementById('exit-sentence').value.trim()) exitFilled++;
+            earnedPoints += exitFilled;
+
+            updateNavBadge('badge-f', exitFilled === 4);
+
+            const percent = Math.min(100, Math.round((earnedPoints / totalPoints) * 100));
+            document.getElementById('progress-bar').style.width = `${percent}%`;
+            document.getElementById('progress-text').textContent = `${percent}% выполнено`;
+        }
+
+        function updateNavBadge(badgeId, isComplete) {
+            const badge = document.getElementById(badgeId);
+            if (isComplete) {
+                badge.classList.remove('bg-sage-300', 'bg-tomato-500');
+                badge.classList.add('bg-emerald-400');
+            }
+        }
+    </script>
+</body>
+</html>
